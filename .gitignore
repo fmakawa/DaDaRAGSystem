@@ -1,39 +1,47 @@
-# Secrets — never commit keys
+# --- Secrets: never commit keys. The whole point of .env.example is that .env stays local. ---
 .env
 *.key
 secrets/
 
-# Python
+# --- Python ---
 __pycache__/
 *.py[cod]
 *.egg-info/
+.eggs/
 .venv/
 venv/
 env/
+.python-version
 
-# Build / dist
+# --- Build / dist ---
 build/
 dist/
 
-# Test / coverage / cache
+# --- Test / coverage / cache ---
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 htmlcov/
 .coverage
+.coverage.*
 
-# RAG artifacts (regenerable — don't commit embeddings or raw dumps)
-index/
-data/raw/*
-data/processed/*
+# --- RAG artifacts (regenerable — see scripts/build_index.py; do NOT commit embeddings) ---
+data/raw/*.json
+data/processed/*.parquet
+data/processed/*.jsonl
+index/                      # Faiss index + docstore, rebuilt from data by build_index.py
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
-# Notebooks
-.ipynb_checkpoints/
+# --- Eval outputs ---
+eval/results/*.json
+eval/results/*.csv
 
-# Editor / OS
+# --- Editor / OS ---
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Notebooks: strip outputs before committing (nbstripout), but keep the .ipynb ---
+.ipynb_checkpoints/

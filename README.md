@@ -5,7 +5,6 @@ public events (OpenAgenda), retrieving relevant events and answering grounded in
 
 ## Plan
 
-Follow the 5-week study plan (in OneDrive: `Courses/DaDaRAGSystem/`). Short version:
 1. Ingest + clean the event data
 2. Chunk + embed + build the vector index (Faiss)
 3. Retrieval + grounded generation
@@ -15,9 +14,9 @@ Follow the 5-week study plan (in OneDrive: `Courses/DaDaRAGSystem/`). Short vers
 ## Setup
 
 ```bash
-python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt                  # (create this as I add deps)
-cp .env.example .env                             # add my API key(s)
+python -m venv .venv && . rag_env/Scripts/activate
+pip install -r requirements.txt                 
+cp .env.example .env # will need api keys
 ```
 
 ## Layout (to fill in)
@@ -30,6 +29,3 @@ tests/   tests
 data/    raw + processed event data (gitignored)
 docs/    notes, report
 ```
-
----
-Reference solution for comparison: `../reference/` (consult after attempting, not before).
