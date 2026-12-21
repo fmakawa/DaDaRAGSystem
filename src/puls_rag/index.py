@@ -1,25 +1,3 @@
-"""Build, persist and load the Faiss vector index.
-
-WHY Faiss (and faiss-cpu specifically): the brief names it, and it is the right default — an in-process
-library, no server to run, exact or approximate search, scales far past a POC. We use the LangChain
-FAISS wrapper so the retriever, the docstore and the save/load format are one object.
-
-NOTE (version drift, the exact thing the course warns about): importing FAISS emits a
-`langchain-community is being sunset` DeprecationWarning. As of the 0.3 line the FAISS integration has
-NOT been extracted into a standalone package yet, so langchain_community is still the correct import —
-the warning is a general notice, not a FAISS-specific move. If a `langchain-faiss` package later ships,
-this one line is where you'd switch.
-
-WHY a provider sidecar file: a Faiss index is just float vectors; it does not know which embedder made
-them. Querying a 1024-dim (Mistral) index with a 384-dim (HF) query vector fails deep inside Faiss with
-an opaque error. We write the provider + model next to the index and refuse a mismatched load up front
-with a message that tells you to rebuild. (Merge-gate item 2: stale/mismatched state caught early.)
-
-WHY save_local/load_local with allow_dangerous_deserialization: the LangChain FAISS loader pickles the
-docstore. The flag is required and is safe HERE because we only ever load an index this app wrote into
-its own INDEX_DIR — never a file from an untrusted source. That provenance is the whole justification;
-do not copy this flag to a path that loads user-supplied indexes.
-"""
 from __future__ import annotations
 
 import json

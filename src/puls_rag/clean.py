@@ -1,15 +1,4 @@
-"""Turn raw OpenAgenda records into clean LangChain Documents.
 
-WHY a dedicated step (and not cleaning inside the embedder): retrieval quality is decided here, not in
-the model. Three things matter for a QA-over-events corpus:
-
-  1. A stable, human-readable text per event, with the facts a question will ask about (what, when,
-     where) in the FIRST sentence — early tokens dominate a chunk embedding.
-  2. Metadata kept OUT of the embedded text but carried ON the Document, so we can cite the event
-     (title, city, date, url) in the answer without the model having to echo it back from the text.
-  3. HTML stripped. OpenAgenda long descriptions are HTML; embedding raw tags wastes the context and
-     pollutes similarity.
-"""
 from __future__ import annotations
 
 import json

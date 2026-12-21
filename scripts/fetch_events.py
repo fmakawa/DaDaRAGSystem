@@ -1,10 +1,3 @@
-"""Fetch events from OpenAgenda and save the raw dump. Run this before build_index.py.
-
-    python scripts/fetch_events.py
-
-No key needed — the OpenDataSoft endpoint is public. Scope is controlled by EVENT_REGION /
-EVENT_LOOKBACK_DAYS / EVENT_HORIZON_DAYS / MAX_EVENTS in .env.
-"""
 import _bootstrap  # noqa: F401  (path side-effect, must import first)
 
 from puls_rag.config import get_settings
