@@ -1,20 +1,40 @@
+# Puls-Events RAG POC — pinned dependencies.
+#
+# WHY PINS: the course explicitly warns that Faiss + LangChain versions drift and break each
+# other. These are a known-good set for the LangChain 0.3 line (the current split-package layout:
+# langchain-core / -community / -mistralai / -huggingface, NOT the pre-0.1 `from langchain.x import`
+# paths the course brief still shows). If `pip install -r` surfaces a resolver conflict, relax the
+# patch pin of the offending line first; the majors are what matter.
+
+# --- Core RAG stack ---
 langchain==0.3.27
 langchain-core==0.3.86
-langchain-community==0.3.27
-langchain-mistralai==0.2.10
-faiss-cpu==1.12.0
-mistralai==1.5.0
+langchain-community==0.3.27          # FAISS vectorstore lives here now
+langchain-mistralai==0.2.10          # ChatMistralAI + MistralAIEmbeddings
+langchain-text-splitters==0.3.11
+faiss-cpu==1.12.0              # faiss-cpu (NOT faiss-gpu) for portability — course "Things to look out for"
+mistralai==1.5.0                     # official SDK, pulled in by langchain-mistralai
+
+# --- Embedding fallback (local, offline, free) ---
 langchain-huggingface==0.1.2
-sentence-transformers==3.3.1
+sentence-transformers==3.3.1         # runs all-MiniLM-L6-v2 on CPU with no API key
+
+# --- REST API ---
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic==2.12.5
 pydantic-settings==2.7.1
+
+# --- Data pipeline ---
 pandas==2.3.3
 requests==2.32.3
 python-dotenv==1.0.1
+
+# --- Evaluation ---
 ragas==0.2.14
 datasets==3.2.0
+
+# --- Tests / tooling ---
 pytest==8.3.4
 pytest-asyncio==0.25.2
-httpx==0.28.1
+httpx==0.28.1                        # ASGI test client + OpenAgenda fetch

@@ -29,7 +29,8 @@ htmlcov/
 data/raw/*.json
 data/processed/*.parquet
 data/processed/*.jsonl
-index/                      # Faiss index + docstore, rebuilt from data by build_index.py
+# Faiss index + docstore, rebuilt from data by build_index.py
+index/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
@@ -45,3 +46,4 @@ Thumbs.db
 
 # --- Notebooks: strip outputs before committing (nbstripout), but keep the .ipynb ---
 .ipynb_checkpoints/
+docs/*
