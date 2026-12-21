@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = 150
     retrieve_k: int = 4
     temperature: float = 0.1
+    answer_language: str = "English"  # any language name the chat model understands
 
     # data scope
     event_region: str = "Île-de-France"

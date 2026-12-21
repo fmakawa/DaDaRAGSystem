@@ -31,19 +31,20 @@ from .config import Settings
 from .filters import parse_filters
 
 SYSTEM = (
-    "Tu es l'assistant de Puls-Events. Réponds à la question UNIQUEMENT à partir des événements "
-    "fournis dans le contexte. Si le contexte ne contient pas la réponse, dis clairement que tu ne "
-    "sais pas — n'invente jamais un événement, une date ou un lieu. Cite les titres des événements "
-    "que tu utilises. Réponds dans la langue de la question. "
-    "Nous sommes le {today}."
+    "You are the Puls-Events assistant. Answer the question ONLY from the events given in the "
+    "context. The events are written in French; translate what you need. If the context does not "
+    "contain the answer, say clearly that you do not know. Never invent an event, a date or a "
+    "place. Name the events you use. Always answer in {language}. Today is {today}."
 )
 
 PROMPT = ChatPromptTemplate.from_messages(
     [
         ("system", SYSTEM),
-        ("human", "Contexte :\n{context}\n\nQuestion : {question}"),
+        ("human", "Context:\n{context}\n\nQuestion: {question}"),
     ]
 )
+
+NO_MATCH = "I could not find any matching events."
 
 
 def _format(docs: list[Document]) -> str:
@@ -53,7 +54,7 @@ def _format(docs: list[Document]) -> str:
         m = d.metadata
         when = m.get("date", "?")
         if m.get("date_end") and m["date_end"] != when:
-            when = f"du {when} au {m['date_end']}"
+            when = f"{when} to {m['date_end']}"
         tag = f"[{i}] {m.get('title', '?')} — {m.get('city', '?')} ({when})"
         blocks.append(f"{tag}\n{d.page_content}")
     return "\n\n".join(blocks)
@@ -71,9 +72,17 @@ class Answer:
 
 
 class RagChain:
-    def __init__(self, store: FAISS, llm: BaseChatModel, k: int, today: date | None = None):
+    def __init__(
+        self,
+        store: FAISS,
+        llm: BaseChatModel,
+        k: int,
+        today: date | None = None,
+        language: str = "English",
+    ):
         self.store = store
         self.k = k
+        self.language = language
         self.today = today  # fixed in tests; None means the real date at question time
         self._gen = PROMPT | llm | StrOutputParser()
         # The places present in the index, so a question can be matched against them.
@@ -105,9 +114,14 @@ class RagChain:
         today = self.today or date.today()
         docs = self.retrieve(question, today)
         if not docs:
-            return Answer("Je ne trouve aucun événement correspondant.", [])
+            return Answer(NO_MATCH, [])
         answer = self._gen.invoke(
-            {"context": _format(docs), "question": question, "today": today.isoformat()}
+            {
+                "context": _format(docs),
+                "question": question,
+                "today": today.isoformat(),
+                "language": self.language,
+            }
         )
         return Answer(answer=answer.strip(), sources=[_source(d) for d in docs])
 

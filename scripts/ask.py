@@ -22,7 +22,7 @@ def main() -> None:
 
     s = get_settings()
     store = load(get_embeddings(s), s)
-    chain = RagChain(store, default_llm(s), s.retrieve_k)
+    chain = RagChain(store, default_llm(s), s.retrieve_k, language=s.answer_language)
     result = chain.ask(question)
 
     print("\n" + result.answer + "\n")

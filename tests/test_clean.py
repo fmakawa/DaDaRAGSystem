@@ -29,3 +29,18 @@ def test_titleless_events_are_dropped(raw_events):
 def test_falls_back_to_short_description_when_no_long(raw_events):
     doc = to_document(raw_events[1])
     assert "photographie contemporaine" in doc.page_content
+
+
+def test_occurrence_days_and_end_date_are_kept(raw_events):
+    row = {**raw_events[0], "lastdate_end": "2026-06-03T22:00:00+02:00", "location_department": "Rhône",
+           "timings": '[{"begin": "2026-06-01T20:00:00+02:00", "end": "2026-06-03T01:00:00+02:00"}]'}
+    doc = to_document(row)
+    assert doc.metadata["days"] == ["2026-06-01", "2026-06-02", "2026-06-03"]
+    assert doc.metadata["date_end"] == "2026-06-03"
+    assert doc.metadata["department"] == "Rhône"
+    assert "du 2026-06-01 au 2026-06-03" in doc.page_content.splitlines()[0]
+
+
+def test_malformed_timings_do_not_break_cleaning(raw_events):
+    doc = to_document({**raw_events[0], "timings": "not json"})
+    assert doc is not None and doc.metadata["days"] == []
